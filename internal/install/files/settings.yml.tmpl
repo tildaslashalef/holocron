@@ -46,6 +46,10 @@ engines:
     weight: 0.6
   - name: yahoo
     disabled: false
+  # It loads only with a contact, SEARXNG_CONTACT_URL. As a result: holocron
+  # does not read the infobox it is otherwise.
+  - name: wikipedia
+    display_type: ["list"]
   # It matches any query by its words: below the web engines' results.
   - name: github
     weight: 0.5
