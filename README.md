@@ -50,6 +50,17 @@ with a CAPTCHA or a refusal: expect fewer results than from an API, and
 `engines_failed` in the answer to name the ones that did not take part
 ([SPEC.md § 9.1](SPEC.md#91-searxng-under-podman) says which engines, and why).
 
+SearXNG asks Wikipedia only when it has a contact to give it, a web page or a
+`mailto:` address sent with each of those searches. To set one, add a drop-in,
+which `holocron install` leaves alone, then run `sudo systemctl daemon-reload`
+and `sudo systemctl restart searxng`:
+
+```ini
+# /etc/containers/systemd/searxng.container.d/contact.conf
+[Container]
+Environment=SEARXNG_CONTACT_URL=https://example.com/contact
+```
+
 Until you choose, holocron uses the first of Parallel and Brave that has a key,
 and SearXNG when neither has one.
 

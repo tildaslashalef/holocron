@@ -1033,6 +1033,11 @@ is its own complete install.
     Ubuntu, Super User and the Arch wiki. Brave, Mojeek, Seznam and Yahoo
     are off in SearXNG's defaults and turned on. Seznam (weight 0.6) and
     GitHub (0.5) rank below the others.
+- **Wikipedia wants a contact**: SearXNG loads that engine only with
+  `SEARXNG_CONTACT_URL` set, and sends it to Wikipedia in the `User-Agent`.
+  It names a person, so `install` sets none; the operator does, in a quadlet
+  drop-in (`searxng.container.d/`, Podman 5 or later), which `install` never
+  touches.
 - **Why these engines**: they answer a home connection with relevant
   results. Yahoo and Seznam do so nearly always, Mojeek mostly; Brave and
   DuckDuckGo often refuse ("too many requests", a CAPTCHA) and help when
