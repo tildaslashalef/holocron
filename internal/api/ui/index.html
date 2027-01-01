@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>holocron</title>
+<link rel="icon" href="/ui/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/ui/app.css">
+<script src="/ui/theme.js"></script>
+<script src="/ui/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><use href="/ui/icon.svg#cube"></use></svg>
+      <h1>holocron</h1>
+    </div>
+    <nav class="views" role="tablist" aria-label="View">
+      <a class="view-tab" role="tab" href="#metrics" id="tab-metrics" aria-controls="view-metrics">Metrics</a>
+      <a class="view-tab" role="tab" href="#try" id="tab-try" aria-controls="view-try">Try the API</a>
+      <a class="view-tab" role="tab" href="#settings" id="tab-settings" aria-controls="view-settings">Settings</a>
+    </nav>
+    <div class="top-end">
+      <span class="live" id="live" role="status"><span class="dot"></span><span id="live-text">Connecting</span></span>
+      <button type="button" class="icon-btn" id="theme" aria-pressed="false" aria-label="Dark theme" title="Dark theme">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5a7.5 7.5 0 1 0 0 15zM10 1a9 9 0 1 1 0 18 9 9 0 0 1 0-18z" fill="currentColor" fill-rule="evenodd"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="view" id="view-metrics" role="tabpanel" aria-labelledby="tab-metrics">
+  <section class="serving" id="serving" aria-label="In use now"></section>
+
+  <section class="panel kpis" id="kpis" aria-label="Last 24 hours"></section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Requests, last 24 hours</h2>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="chart" id="chart">
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <div class="axis" id="axis"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Providers</h2>
+    <div class="table-wrap">
+      <table class="table" id="providers">
+        <thead><tr><th>Provider</th><th>Serves</th><th class="num">Answered</th><th class="num">Failed</th><th class="num">Billed</th><th class="num">Spend, 24 h</th><th class="num">Since start</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <section class="panel">
+      <h2>Endpoints</h2>
+      <div class="table-wrap">
+        <table class="table" id="endpoints">
+          <thead><tr><th>Endpoint</th><th class="num">Requests</th><th class="num">Errors</th><th class="num">From cache</th><th class="num">Median</th><th class="num">95th pct</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="codes" id="codes"></div>
+    </section>
+    <section class="panel">
+      <h2>Cache and capacity</h2>
+      <div id="cache"></div>
+      <div id="capacity"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Recent requests</h2>
+        <p class="hint" id="recent-hint"></p>
+      </div>
+      <div class="tabs" id="recent-filter" role="group" aria-label="Show">
+        <button type="button" class="tab" data-show="all" aria-pressed="true">All</button>
+        <button type="button" class="tab" data-show="search" aria-pressed="false">Search</button>
+        <button type="button" class="tab" data-show="context" aria-pressed="false">Context</button>
+        <button type="button" class="tab" data-show="fetch" aria-pressed="false">Fetch</button>
+        <button type="button" class="tab" data-show="errors" aria-pressed="false">Errors</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="table recent" id="recent">
+        <thead><tr><th>When</th><th>Endpoint</th><th>Query or page</th><th>Answered by</th><th>Cache</th><th class="num">Result</th><th class="num">Time</th><th class="num">Cost</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="more-row" id="recent-more"></div>
+  </section>
+  </div>
+
+  <div class="view" id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <form class="panel settings" id="settings-form" autocomplete="off" novalidate>
+    <p class="why set-notice" id="set-notice" role="alert"></p>
+    <fieldset>
+      <legend>Mode</legend>
+      <div class="choices" id="set-modes"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Provider</legend>
+      <p class="hint" id="set-provider-hint"></p>
+      <div class="choices" id="set-providers"></div>
+    </fieldset>
+    <div class="set-foot">
+      <div>
+        <h2>Who will answer</h2>
+        <div class="route-list" id="set-routes"></div>
+      </div>
+      <div class="set-actions">
+        <p class="set-msg" id="set-msg" role="status"></p>
+        <button class="ghost" id="set-reset" type="button">Undo</button>
+        <button class="go" id="set-save" type="submit">Save</button>
+      </div>
+    </div>
+  </form>
+  </div>
+
+  <div class="view" id="view-try" role="tabpanel" aria-labelledby="tab-try" hidden>
+  <section class="panel play" aria-labelledby="play-h">
+    <div class="panel-head">
+      <div>
+        <h2 id="play-h">Try the API</h2>
+        <p class="hint">A real request to this server. Parallel and Brave bill for each answer that is not from the cache.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Endpoint">
+        <button type="button" role="tab" class="tab" data-ep="search" aria-selected="true">Search</button>
+        <button type="button" role="tab" class="tab" data-ep="context" aria-selected="false">Context</button>
+        <button type="button" role="tab" class="tab" data-ep="fetch" aria-selected="false">Fetch</button>
+      </div>
+    </div>
+    <form class="play-form" id="play-form" autocomplete="off" novalidate>
+      <div class="field grow" data-for="search context">
+        <label for="p-q">Query</label>
+        <input id="p-q" type="search" maxlength="400" placeholder="zig std.http.Client proxy support" spellcheck="false">
+      </div>
+      <div class="field grow" data-for="fetch" hidden>
+        <label for="p-url">URL</label>
+        <input id="p-url" type="url" maxlength="2048" placeholder="https://peps.python.org/pep-0008/" spellcheck="false">
+      </div>
+      <div class="field grow" data-for="fetch" hidden>
+        <label for="p-focus">Question <span class="opt">optional: only the parts that answer it</span></label>
+        <input id="p-focus" type="text" maxlength="400" placeholder="maximum line length" spellcheck="false">
+      </div>
+      <div class="options">
+        <div class="field" data-for="search">
+          <label for="p-n">Results</label>
+          <span class="select"><select id="p-n"><option>3</option><option selected>5</option><option>8</option><option>10</option></select></span>
+        </div>
+        <div class="field" data-for="context" hidden>
+          <label for="p-tokens">Tokens</label>
+          <span class="select"><select id="p-tokens"><option>1024</option><option selected>2048</option><option>4096</option><option>8192</option></select></span>
+        </div>
+        <div class="field" data-for="context" hidden>
+          <label for="p-urls">Pages</label>
+          <span class="select"><select id="p-urls"><option>4</option><option selected>8</option><option>12</option><option>20</option></select></span>
+        </div>
+        <div class="field" data-for="search context">
+          <label for="p-fresh">Freshness</label>
+          <span class="select"><select id="p-fresh"><option value="">any time</option><option value="pd">past day</option><option value="pw">past week</option><option value="pm">past month</option><option value="py">past year</option></select></span>
+        </div>
+        <div class="field" data-for="fetch" hidden>
+          <label for="p-max">Characters</label>
+          <span class="select"><select id="p-max"><option>2000</option><option selected>8000</option><option>20000</option><option>50000</option></select></span>
+        </div>
+        <label class="check"><input id="p-fresh-cache" type="checkbox"> Skip the cache</label>
+        <button class="go" id="p-go" type="submit">Search</button>
+      </div>
+    </form>
+    <div class="play-out" id="play-out" aria-live="polite"></div>
+  </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <span id="sub"></span>
+  <span>These numbers start again when holocron restarts; <code>/v1/metrics</code> feeds a metrics store that keeps them.</span>
+</footer>
+<noscript><p class="noscript">The dashboard needs JavaScript; the same numbers are at <code>/v1/stats</code>.</p></noscript>
+</body>
+</html>
