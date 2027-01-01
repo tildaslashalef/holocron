@@ -312,7 +312,7 @@
       const row = h("tr", { class: "row", tabindex: 0, "aria-expanded": open.has(id) ? "true" : "false" },
         h("td", { class: "muted", title: new Date(r.at).toLocaleString() }, ago(r.at, now)),
         h("td", {}, h("span", { class: "tag " + kind }, kind)),
-        h("td", { class: "q" }, h("span", { class: "qtext" }, what || h("span", { class: "muted" }, "hidden")), sub ? h("span", { class: "qhost" }, sub) : null),
+        h("td", { class: "q" }, h("span", { class: "qtext" }, what || h("span", { class: "muted" }, d.log_queries ? "empty" : "hidden")), sub ? h("span", { class: "qhost" }, sub) : null),
         h("td", {}, r.provider ? who(r.provider) : dash(), r.failure ? h("div", { class: "qhost" }, r.failure.replace(/_/g, " ")) : null),
         h("td", {}, r.cache ? h("span", { class: "tag " + r.cache }, r.cache) : h("span", { class: "muted" }, "–")),
         h("td", { class: "num" }, result),
