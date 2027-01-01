@@ -1,0 +1,52 @@
+# holocron, written by `holocron install`. Changes here
+# are overwritten on the next install.
+[Unit]
+Description=holocron: web search and page fetch for AI agents
+Wants=network-online.target{{if .SearXNG}} searxng.service{{end}}
+After=network-online.target{{if .SearXNG}} searxng.service{{end}}
+
+[Service]
+User=holocron
+Group=holocron
+{{- range .Keys}}
+{{- if .Encrypted}}
+# {{.Name}}'s key, encrypted at rest (systemd-creds): systemd decrypts it
+# where only this service reads it, as $CREDENTIALS_DIRECTORY/{{.Name}}-key.
+LoadCredentialEncrypted={{.Name}}-key:{{.Path}}
+{{- else}}
+# {{.Name}}'s key, a plain 0600 file: systemd copies it where only this
+# service reads it. `holocron key set {{.Name}}` encrypts it.
+LoadCredential={{.Name}}-key:{{.Path}}
+{{- end}}
+{{- end}}
+# All addresses: the deployment's firewall decides who reaches it.
+ExecStart=/usr/local/bin/holocron serve --listen 0.0.0.0:8080
+# The mode and provider chosen on the dashboard: $STATE_DIRECTORY/settings.json.
+StateDirectory=holocron
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=2s
+MemoryMax=768M
+Environment=GOMEMLIMIT=600MiB
+TasksMax=96
+
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

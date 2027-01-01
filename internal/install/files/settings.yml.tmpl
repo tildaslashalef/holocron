@@ -1,0 +1,51 @@
+# SearXNG settings for holocron, written by `holocron install`. Changes
+# here are overwritten on the next install; the secret key is kept.
+use_default_settings:
+  engines:
+    keep_only:
+      - brave
+      - duckduckgo
+      - mojeek
+      - seznam
+      - yahoo
+      - wikipedia
+      - github
+      - stackoverflow
+      - askubuntu
+      - superuser
+      - arch linux wiki
+
+general:
+  instance_name: holocron
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  formats:
+    - html
+    - json
+
+server:
+  secret_key: "{{.SecretKey}}"
+  limiter: false
+  public_instance: false
+  image_proxy: false
+
+outgoing:
+  request_timeout: 4.0
+  max_request_timeout: 8.0
+
+engines:
+  # Off in SearXNG's defaults.
+  - name: brave
+    disabled: false
+  - name: mojeek
+    inactive: false
+  - name: seznam
+    disabled: false
+    weight: 0.6
+  - name: yahoo
+    disabled: false
+  # It matches any query by its words: below the web engines' results.
+  - name: github
+    weight: 0.5
